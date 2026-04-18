@@ -1,0 +1,6 @@
+@WebP_HostAddress = http://localhost:5166
+
+GET {{WebP_HostAddress}}/Book/
+Accept: application/json
+
+###
