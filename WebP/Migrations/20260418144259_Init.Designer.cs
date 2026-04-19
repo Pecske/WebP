@@ -10,7 +10,7 @@ using WebP.Db;
 
 namespace WebP.Migrations
 {
-    [DbContext(typeof(BookContext))]
+    [DbContext(typeof(LibraryContext))]
     [Migration("20260418144259_Init")]
     partial class Init
     {

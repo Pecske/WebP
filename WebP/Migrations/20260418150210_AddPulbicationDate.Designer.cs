@@ -11,7 +11,7 @@ using WebP.Db;
 
 namespace WebP.Migrations
 {
-    [DbContext(typeof(BookContext))]
+    [DbContext(typeof(LibraryContext))]
     [Migration("20260418150210_AddPulbicationDate")]
     partial class AddPulbicationDate
     {

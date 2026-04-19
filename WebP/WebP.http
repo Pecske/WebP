@@ -1,6 +1,24 @@
-@WebP_HostAddress = http://localhost:5166
+@WebP_HostAddress = https://localhost:7094
 
-GET {{WebP_HostAddress}}/Book/
+GET {{WebP_HostAddress}}/Book/?start=1&count=10
 Accept: application/json
+
+###
+
+POST {{WebP_HostAddress}}/book
+Content-Type: application/json
+
+{
+  //BookDto
+}
+
+###
+
+@id=0
+DELETE {{WebP_HostAddress}}/book/{{id}}
+
+###
+
+GET {{WebP_HostAddress}}/book/{{id}}
 
 ###
