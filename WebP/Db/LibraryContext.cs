@@ -17,8 +17,20 @@ namespace WebP.Db
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Book>().ToTable("Book");
+            modelBuilder.Entity<User>().ToTable("User");
+            modelBuilder.Entity<Role>().ToTable("Role");
+            modelBuilder.Entity<EndpointRole>().ToTable("EndpointRole");
+            modelBuilder.Entity<UserRole>().ToTable("UserRole");
         }
 
         public DbSet<Book> Books { get; set; }
+
+        public DbSet<User> Users { get; set; }
+
+        public DbSet<Role> Roles { get; set; }
+
+        public DbSet<EndpointRole> EndpointRoles { get; set; }
+
+        public DbSet<UserRole> UserRoles { get; set; }
     }
 }

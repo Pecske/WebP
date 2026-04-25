@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Runtime.Intrinsics.Arm;
 using WebP.Db;
 using WebP.Domains;
 using WebP.Dto;
@@ -23,26 +24,38 @@ namespace WebP.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<TransferObject<List<BookDto>>>> Get(int? start, int? count)
+        public async Task<ActionResult<TransferObject<List<BookDto>>>> Get(int start = 1, int count = 100)
         {
-            return await _bookService.FindAllAsync(start, count);
+            var all = await ControllerHelper.Wrap(() => _bookService.FindAllAsync());
+            if (all.Errors == null || all.Errors.Count == 0)
+            {
+                var pagInfo = new Pagination
+                {
+                    Start = start,
+                    Count = count,
+                    Total = all.Data.Count
+                };
+                return await ControllerHelper.Wrap(() => _bookService.FindPagedAsync(start, count), pagInfo);
+            }
+            return all;
         }
 
         [HttpGet("{id}")]
         public async Task<ActionResult<TransferObject<BookDto>>> GetById(int id)
         {
-            return await _bookService.FindByIdAsync(id);
+            return await ControllerHelper.Wrap(() => _bookService.FindByIdAsync(id));
         }
 
         [HttpPost]
         public async Task<ActionResult<TransferObject<BookDto>>> Post(BookDto book)
         {
-            return await _bookService.SaveOrUpdateAsync(book);
+            return await ControllerHelper.Wrap(() => _bookService.SaveOrUpdateAsync(book));
         }
+
         [HttpDelete("{id}")]
         public async Task<ActionResult<TransferObject<BookDto>>> Delete(int id)
         {
-            return await _bookService.DeleteByIdAsync(id);
+            return await ControllerHelper.Wrap(() => _bookService.DeleteByIdAsync(id));
         }
     }
 }

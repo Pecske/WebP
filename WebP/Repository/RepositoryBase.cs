@@ -36,15 +36,13 @@ namespace WebP.Repository
             return entity;
         }
 
-        public async Task<TEntity?> DeleteByIdAsync(int id)
+        public async Task<TEntity> DeleteByIdAsync(int id)
         {
             var found = await FindByIdAsync(id);
-            if (found != null)
-            {
-                Context.Set<TEntity>().Remove(found);
-                Context.SaveChanges();
-            }
+            Context.Set<TEntity>().Remove(found);
+            await Context.SaveChangesAsync();
             return found;
+
         }
         public async Task<List<TEntity>> FindPagedAsync(int? start, int? amount)
         {
@@ -57,9 +55,10 @@ namespace WebP.Repository
                 return await FindAllAsync();
             }
         }
-        public async Task<TEntity?> FindByIdAsync(int id)
+        public async Task<TEntity> FindByIdAsync(int id)
         {
-            return await Context.Set<TEntity>().Where(item => item.Id == id).FirstOrDefaultAsync();
+            return await Context.Set<TEntity>().Where(item => item.Id == id).FirstOrDefaultAsync()
+                ?? throw new Exception($"Entity with id: {id} not found.");
         }
         public async Task<List<TEntity>> FindAllAsync()
         {

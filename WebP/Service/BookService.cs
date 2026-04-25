@@ -15,108 +15,34 @@ namespace WebP.Service
             _bookRepository = bookRepository;
         }
 
-        public async Task<TransferObject<List<BookDto>>> FindAllAsync(int? start, int? amount)
+        public async Task<List<BookDto>> FindPagedAsync(int? start, int? amount)
         {
-            try
-            {
-                var all = await _bookRepository.FindAllAsync();
-                var paged = await _bookRepository.FindPagedAsync(start, amount);
-                return new TransferObject<List<BookDto>>
-                {
-                    Paging = new Pagination
-                    {
-                        Start = start,
-                        Amount = amount,
-                        Total = all.Count()
-                    },
-                    Data = paged.Select(b => b.ToBookDto()).ToList()
-                };
-            }
-            catch (Exception ex)
-            {
-                return new TransferObject<List<BookDto>>
-                {
-                    Errors = new List<string> { ex.Message }
-                };
-            }
+            var paged = await _bookRepository.FindPagedAsync(start, amount);
+            return paged.Select(item => item.ToBookDto()).ToList();
         }
 
-        public async Task<TransferObject<BookDto>> FindByIdAsync(int id)
+        public async Task<List<BookDto>> FindAllAsync()
         {
-            try
-            {
-                var found = await _bookRepository.FindByIdAsync(id);
-                if (found != null)
-                {
-                    return new TransferObject<BookDto>
-                    {
-                        Data = found.ToBookDto()
-                    };
-                }
-                else
-                {
-                    return new TransferObject<BookDto>
-                    {
-                        Errors = new List<string> { $"Book with id: {id} not found." }
-                    };
-                }
-            }
-            catch (Exception ex)
-            {
-                return new TransferObject<BookDto>
-                {
-                    Errors = new List<string> { ex.Message }
-                };
-            }
+            var all = await _bookRepository.FindAllAsync();
+            return all.Select(item => item.ToBookDto()).ToList();
         }
 
-        public async Task<TransferObject<BookDto>> SaveOrUpdateAsync(BookDto bookDto)
+        public async Task<BookDto> FindByIdAsync(int id)
         {
-            try
-            {
-                var entity = bookDto.ToBook();
-                var saved = await _bookRepository.SaveOrUpdateAsync(entity);
-                return new TransferObject<BookDto>
-                {
-                    Data = saved.ToBookDto()
-                };
-            }
-            catch (Exception ex)
-            {
-                return new TransferObject<BookDto>
-                {
-                    Errors = new List<string> { ex.Message }
-                };
-            }
+            var found = await _bookRepository.FindByIdAsync(id);
+            return found.ToBookDto();
         }
 
-        public async Task<TransferObject<BookDto>> DeleteByIdAsync(int id)
+        public async Task<BookDto> SaveOrUpdateAsync(BookDto bookDto)
         {
-            try
-            {
-                var deleted = await _bookRepository.DeleteByIdAsync(id);
-                if (deleted != null)
-                {
-                    return new TransferObject<BookDto>
-                    {
-                        Data = deleted.ToBookDto()
-                    };
-                }
-                else
-                {
-                    return new TransferObject<BookDto>
-                    {
-                        Errors = new List<string> { $"Book with id: {id} not found." }
-                    };
-                }
-            }
-            catch (Exception ex)
-            {
-                return new TransferObject<BookDto>
-                {
-                    Errors = new List<string> { ex.Message }
-                };
-            }
+            var saved = await _bookRepository.SaveOrUpdateAsync(bookDto.ToBook());
+            return saved.ToBookDto();
+        }
+
+        public async Task<BookDto> DeleteByIdAsync(int id)
+        {
+            var deleted = await _bookRepository.DeleteByIdAsync(id);
+            return deleted.ToBookDto();
         }
     }
 }

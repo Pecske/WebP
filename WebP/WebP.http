@@ -22,3 +22,8 @@ DELETE {{WebP_HostAddress}}/book/{{id}}
 GET {{WebP_HostAddress}}/book/{{id}}
 
 ###
+
+@roleName=string
+POST {{WebP_HostAddress}}/user/{{id}}?roleName={{roleName}}
+
+###

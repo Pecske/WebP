@@ -1,6 +1,6 @@
 ﻿namespace WebP.Dto
 {
-    public class TransferObject<T> where T : class, new()
+    public class TransferObject<T> where T : new()
     {
         public Pagination Paging { get; set; }
 
