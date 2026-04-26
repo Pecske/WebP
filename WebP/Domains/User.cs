@@ -9,5 +9,7 @@
         public string Password { get; set; } = string.Empty;
 
         public DateTime? DateOfBirth { get; set; }
+
+        public int? BookCount { get; set; }
     }
 }

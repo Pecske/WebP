@@ -12,5 +12,7 @@
 
         public DateTime? DateOfPublication { get; set; }
 
+        public bool? IsBorrowed { get; set; }
+
     }
 }

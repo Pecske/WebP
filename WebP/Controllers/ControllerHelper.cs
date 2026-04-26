@@ -11,7 +11,7 @@ namespace WebP.Controllers
                 var result = await func();
                 return new TransferObject<T>
                 {
-                    Paging = (pagInfo == null) ? new Pagination() : pagInfo,
+                    Paging = pagInfo ?? new Pagination(),
                     Data = result
                 };
             }

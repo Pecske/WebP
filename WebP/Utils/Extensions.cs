@@ -38,7 +38,8 @@ namespace WebP.Utils
                 Name = user.Name,
                 Email = user.Email,
                 Password = user.Password,
-                DateOfBirth = user.DateOfBirth
+                DateOfBirth = user.DateOfBirth,
+                BookCount = user.BookCount
             };
         }
 
@@ -50,7 +51,8 @@ namespace WebP.Utils
                 Name = userDto.Name,
                 Email = userDto.Email,
                 Password = userDto.Password,
-                DateOfBirth = userDto.DateOfBirth
+                DateOfBirth = userDto.DateOfBirth,
+                BookCount = userDto.BookCount
             };
         }
 
@@ -70,6 +72,39 @@ namespace WebP.Utils
                 Id = role.Id,
                 Name = role.Name
             };
+        }
+
+        public static BookBorrowDto ToBookBorrowDto(this List<BookBorrow> borrowedBooks)
+        {
+            var user = borrowedBooks.FirstOrDefault()?.User ?? throw new Exception("User not found");
+            var dto = new BookBorrowDto() { User = user.ToUserDto() };
+            foreach (var item in borrowedBooks)
+            {
+                dto.BorrowedBooks.Add(new BorrowInfoDto
+                {
+                    Book = item.Book.ToBookDto(),
+                    BorrowDate = item.BorrowDate,
+                    ReturnDate = item.ReturnDate
+                });
+            }
+            return dto;
+        }
+
+        public static List<BookBorrow> ToBookBorrow(this BookBorrowDto bookBorrowDto)
+        {
+            var user = bookBorrowDto.User.ToUser();
+            List<BookBorrow> results = new();
+            foreach (var borrowInfo in bookBorrowDto.BorrowedBooks)
+            {
+                results.Add(new BookBorrow
+                {
+                    User = user,
+                    Book = borrowInfo.Book.ToBook(),
+                    BorrowDate = borrowInfo.BorrowDate,
+                    ReturnDate = borrowInfo.ReturnDate
+                });
+            }
+            return results;
         }
     }
 }

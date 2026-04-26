@@ -43,19 +43,27 @@ namespace WebP.Service
             return result.ToUserDto();
         }
 
-        internal async Task<UserDto> DeleteByIdAsync(int id)
+        public async Task<UserDto> ManageBookCounter(int id, bool increase = true)
+        {
+            var user = await _userRepository.FindByIdAsync(id);
+            user.BookCount = (user.BookCount ?? 0) + (increase ? 1 : -1);
+            var result = await _userRepository.SaveOrUpdateAsync(user);
+            return result.ToUserDto();
+        }
+
+        public async Task<UserDto> DeleteByIdAsync(int id)
         {
             var deleted = await _userRepository.DeleteByIdAsync(id);
             return deleted.ToUserDto();
         }
 
-        internal async Task<UserDto> FindByIdAsync(int id)
+        public async Task<UserDto> FindByIdAsync(int id)
         {
             var found = await _userRepository.FindByIdAsync(id);
             return found.ToUserDto();
         }
 
-        internal async Task<List<UserDto>> FindAllAsync()
+        public async Task<List<UserDto>> FindAllAsync()
         {
             return (await _userRepository.FindAllAsync()).Select(u => u.ToUserDto()).ToList();
         }

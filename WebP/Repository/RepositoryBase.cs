@@ -65,5 +65,26 @@ namespace WebP.Repository
             return await Context.Set<TEntity>().ToListAsync();
         }
 
+        public async Task<List<TEntity>> SaveOrUpdateBatchAsync(List<TEntity> entities)
+        {
+            if (entities == null || entities.Count == 0)
+            {
+                throw new ArgumentNullException(nameof(entities));
+            }
+            foreach (var entity in entities)
+            {
+                var found = await Context.Set<TEntity>().Where(item => item.Id == entity.Id).FirstOrDefaultAsync();
+                if (found != null)
+                {
+                    Context.Set<TEntity>().Update(entity);
+                }
+                else
+                {
+                    Context.Set<TEntity>().Add(entity);
+                }
+            }
+            await Context.SaveChangesAsync();
+            return entities;
+        }
     }
 }

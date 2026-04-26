@@ -14,13 +14,15 @@ namespace WebP.Controllers
     public class BookController : ControllerBase
     {
         private readonly BookService _bookService;
+        private readonly BookBorrowService _bookBorrowService;
 
         private readonly ILogger<BookController> _logger;
 
-        public BookController(ILogger<BookController> logger, BookService bookService)
+        public BookController(ILogger<BookController> logger, BookService bookService, BookBorrowService bookBorrowService)
         {
             _logger = logger;
             _bookService = bookService;
+            _bookBorrowService = bookBorrowService;
         }
 
         [HttpGet]
@@ -35,7 +37,7 @@ namespace WebP.Controllers
                     Count = count,
                     Total = all.Data.Count
                 };
-                return await ControllerHelper.Wrap(() => _bookService.FindPagedAsync(start, count), pagInfo);
+                return await ControllerHelper.Wrap(() => FindPagedBooksAsync(start, count), pagInfo);
             }
             return all;
         }
@@ -56,6 +58,17 @@ namespace WebP.Controllers
         public async Task<ActionResult<TransferObject<BookDto>>> Delete(int id)
         {
             return await ControllerHelper.Wrap(() => _bookService.DeleteByIdAsync(id));
+        }
+
+        private async Task<List<BookDto>> FindPagedBooksAsync(int start, int count)
+        {
+            var result = await _bookService.FindPagedAsync(start, count);
+            foreach (var item in result)
+            {
+                var isBorrowed = await _bookBorrowService.IsBookBorrowed(item);
+                item.IsBorrowed = isBorrowed;
+            }
+            return result;
         }
     }
 }
