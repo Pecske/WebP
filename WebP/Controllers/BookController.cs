@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Runtime.Intrinsics.Arm;
@@ -48,12 +49,14 @@ namespace WebP.Controllers
             return await ControllerHelper.Wrap(() => _bookService.FindByIdAsync(id));
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<ActionResult<TransferObject<BookDto>>> Post(BookDto book)
         {
             return await ControllerHelper.Wrap(() => _bookService.SaveOrUpdateAsync(book));
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{id}")]
         public async Task<ActionResult<TransferObject<BookDto>>> Delete(int id)
         {

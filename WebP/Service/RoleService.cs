@@ -7,13 +7,13 @@ using WebP.Utils;
 namespace WebP.Service
 {
     public class RoleService
-    {      
+    {
         private readonly RoleRepository _roleRepository;
-        private readonly CacheManager<string,Role> _cacheManager;
+        private readonly CacheManager<string, Role> _cacheManager;
 
         public RoleService(RoleRepository roleRepository)
         {
-            _roleRepository = roleRepository;            
+            _roleRepository = roleRepository;
             _cacheManager = new();
             InitCache().Wait();
         }
@@ -30,6 +30,11 @@ namespace WebP.Service
                 _cacheManager.Add(name, role);
                 return role.ToRoleDto();
             }
+        }
+
+        public async Task<List<RoleDto>> FindAllAsync()
+        {
+            return (await _roleRepository.FindAllAsync()).Select(item => item.ToRoleDto()).ToList();
         }
 
 

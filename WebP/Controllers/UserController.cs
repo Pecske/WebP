@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using WebP.Dto;
 using WebP.Service;
 
@@ -8,7 +9,7 @@ namespace WebP.Controllers
     [Route("[controller]")]
     public class UserController : ControllerBase
     {
-        private const string DEFAULT_ROLE = "Common";
+        private const string DEFAULT_ROLE = "BasicUser";
         private readonly ILogger<UserController> _logger;
         private readonly UserService _userService;
         private readonly UserRoleService _userRoleService;
@@ -22,29 +23,39 @@ namespace WebP.Controllers
             _roleService = roleService;
         }
 
-        [HttpPost]
-        public async Task<ActionResult<TransferObject<UserDto>>> Save(UserDto user)
+        [HttpPost("/users/register")]
+        public async Task<ActionResult<TransferObject<UserDto>>> Register(UserDto user)
         {
             return await ControllerHelper.Wrap<UserDto>(() => SaveOrUpdate(user));
         }
+        [HttpPost("/users/login")]
+        public async Task<ActionResult<TransferObject<LoginDto>>> Login(LoginDto user)
+        {
+            return await ControllerHelper.Wrap<LoginDto>(() => Validate(user));
+        }
+
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<ActionResult<TransferObject<List<UserDto>>>> FindAll()
         {
             return await ControllerHelper.Wrap<List<UserDto>>(() => _userService.FindAllAsync());
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet("{id}")]
         public async Task<ActionResult<TransferObject<UserDto>>> FindById(int id)
         {
             return await ControllerHelper.Wrap<UserDto>(() => _userService.FindByIdAsync(id));
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost("{id}")]
         public async Task<ActionResult<TransferObject<UserDto>>> AssignRole(int id, string roleName)
         {
             return await ControllerHelper.Wrap<UserDto>(() => AssignUserToRole(id, roleName));
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{id}")]
         public async Task<ActionResult<TransferObject<UserDto>>> Delete(int id)
         {
@@ -65,6 +76,12 @@ namespace WebP.Controllers
             var defaultRole = await _roleService.GetRoleByNameAsync(DEFAULT_ROLE);
             var assignedRole = await _userRoleService.AssignRoleToUserAsync(saved, defaultRole);
             return saved;
+        }
+
+        private async Task<LoginDto> Validate(LoginDto dto)
+        {
+            dto.Token = await _userService.Validate(dto);
+            return dto;
         }
     }
 }

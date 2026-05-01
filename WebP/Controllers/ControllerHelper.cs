@@ -19,7 +19,12 @@ namespace WebP.Controllers
             {
                 return new TransferObject<T>
                 {
-                    Errors = new List<string> { ex.Message }
+                    Errors = new List<ErrorObject> {
+                        new ErrorObject {
+                            ErrorMessage = ex.Message,
+                            ErrorDescription = ex.InnerException?.ToString()
+                        }
+                    }
                 };
             }
         }

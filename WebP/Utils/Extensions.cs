@@ -1,4 +1,7 @@
-﻿using WebP.Domains;
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.OpenApi;
+using Microsoft.OpenApi.Models;
+using WebP.Domains;
 using WebP.Dto;
 
 namespace WebP.Utils
@@ -76,8 +79,8 @@ namespace WebP.Utils
 
         public static BookBorrowDto ToBookBorrowDto(this List<BookBorrow> borrowedBooks)
         {
-            var user = borrowedBooks.FirstOrDefault()?.User ?? throw new Exception("User not found");
-            var dto = new BookBorrowDto() { User = user.ToUserDto() };
+            var user = borrowedBooks.FirstOrDefault()?.User;
+            var dto = new BookBorrowDto() { User = user?.ToUserDto() };
             foreach (var item in borrowedBooks)
             {
                 dto.BorrowedBooks.Add(new BorrowInfoDto
@@ -105,6 +108,38 @@ namespace WebP.Utils
                 });
             }
             return results;
+        }
+
+        public static IServiceCollection AddSwaggerOption(this IServiceCollection services)
+        {
+            services.AddSwaggerGen(option =>
+            {
+                var securityScheme = new OpenApiSecurityScheme()
+                {
+                    Name = "JWT Auth",
+                    Description = "Enter JWT token",
+                    In = ParameterLocation.Header,
+                    Type = SecuritySchemeType.Http,
+                    Scheme = JwtBearerDefaults.AuthenticationScheme,
+                    BearerFormat = "JWT"
+                };
+                option.AddSecurityDefinition(JwtBearerDefaults.AuthenticationScheme, securityScheme);
+                option.AddSecurityRequirement(new OpenApiSecurityRequirement
+                    {
+                        {
+                            new OpenApiSecurityScheme
+                            {
+                                Reference = new OpenApiReference
+                                {
+                                    Type = ReferenceType.SecurityScheme,
+                                    Id = JwtBearerDefaults.AuthenticationScheme
+                                }
+                            },
+                            Array.Empty<string>()
+                        }
+                    });
+            });
+            return services;
         }
     }
 }

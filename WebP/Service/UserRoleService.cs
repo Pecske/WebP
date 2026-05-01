@@ -29,7 +29,7 @@ namespace WebP.Service
             {
                 throw new Exception("User or Role not found.");
             }
-            var userRole = new Domains.UserRole
+            var userRole = new UserRole
             {
                 User = user.ToUser(),
                 Role = role.ToRole()

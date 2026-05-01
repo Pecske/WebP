@@ -33,7 +33,7 @@ namespace WebP.Service
 
         public async Task<bool> IsBookBorrowed(BookDto dto)
         {
-            if (await GetByBookIdAsync(dto.Id) != null)
+            if ((await GetByBookIdAsync(dto.Id))?.Id > 0)
             {
                 return true;
             }

@@ -10,14 +10,21 @@ namespace WebP.Service
     {
         private readonly UserRepository _userRepository;
         private readonly PasswordHasher<User> _passwordHasher;
+        private readonly TokenHelper _tokenService;
+        private readonly CacheManager<string, User> _cacheManager;
+        private readonly UserRoleRepository _userRoleRepository;
 
-        public UserService(UserRepository userRepository)
+        public UserService(UserRepository userRepository, TokenHelper tokenService, UserRoleRepository userRoleRepository)
         {
             _userRepository = userRepository;
             _passwordHasher = new PasswordHasher<User>();
+            _tokenService = tokenService;
+            _cacheManager = new();
+            _userRoleRepository = userRoleRepository;
+            InitCache().Wait();
         }
 
-        public async Task<bool> Validate(UserDto dto)
+        public async Task<string> Validate(LoginDto dto)
         {
             if (string.IsNullOrEmpty(dto.Email) || string.IsNullOrEmpty(dto.Password))
             {
@@ -27,7 +34,15 @@ namespace WebP.Service
             {
                 var found = await _userRepository.FindByEmailAsync(dto.Email);
                 var verificationResult = _passwordHasher.VerifyHashedPassword(found, found.Password, dto.Password);
-                return verificationResult == PasswordVerificationResult.Success;
+                if (verificationResult == PasswordVerificationResult.Success)
+                {
+                    var userRole = await _userRoleRepository.FindByUserIdAsync(found.Id);
+                    return _tokenService.Create(found, userRole.Role);
+                }
+                else
+                {
+                    throw new UnauthorizedAccessException("Invalid email or password!");
+                }
             }
         }
 
@@ -66,6 +81,15 @@ namespace WebP.Service
         public async Task<List<UserDto>> FindAllAsync()
         {
             return (await _userRepository.FindAllAsync()).Select(u => u.ToUserDto()).ToList();
+        }
+
+        private async Task InitCache()
+        {
+            var users = await _userRepository.FindAllAsync();
+            foreach (var user in users)
+            {
+                _cacheManager.Add(user.Email, user);
+            }
         }
     }
 }

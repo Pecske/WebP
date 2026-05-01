@@ -6,7 +6,7 @@ namespace WebP.Repository
 {
     public class BookBorrowRepository : RepositoryBase<LibraryContext, BookBorrow>
     {
-        public BookBorrowRepository(LibraryContext context) : base(context)
+        public BookBorrowRepository(IDbContextFactory<LibraryContext> context) : base(context)
         {
         }
 

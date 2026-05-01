@@ -27,3 +27,12 @@ GET {{WebP_HostAddress}}/book/{{id}}
 POST {{WebP_HostAddress}}/user/{{id}}?roleName={{roleName}}
 
 ###
+
+POST {{WebP_HostAddress}}/login
+Content-Type: application/json
+
+{
+  //LoginDto
+}
+
+###

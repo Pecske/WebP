@@ -19,5 +19,9 @@
         {
             _cache.Clear();
         }
+        public List<Tvalue> GetAllValues()
+        {
+            return _cache.Values.ToList();
+        }
     }
 }

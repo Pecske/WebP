@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Internal;
 using System.Security.Principal;
 using System.Threading.Tasks;
 using WebP.Db;
@@ -12,12 +13,12 @@ namespace WebP.Repository
     {
         protected TContext Context { get; set; }
 
-        public RepositoryBase(TContext context)
+        public RepositoryBase(IDbContextFactory<TContext> contextFactory)
         {
-            Context = context;
+            Context = contextFactory.CreateDbContext();
         }
 
-        public async Task<TEntity> SaveOrUpdateAsync(TEntity entity)
+        public virtual async Task<TEntity> SaveOrUpdateAsync(TEntity entity)
         {
             if (entity == null)
             {
@@ -36,7 +37,7 @@ namespace WebP.Repository
             return entity;
         }
 
-        public async Task<TEntity> DeleteByIdAsync(int id)
+        public virtual async Task<TEntity> DeleteByIdAsync(int id)
         {
             var found = await FindByIdAsync(id);
             Context.Set<TEntity>().Remove(found);
@@ -44,7 +45,7 @@ namespace WebP.Repository
             return found;
 
         }
-        public async Task<List<TEntity>> FindPagedAsync(int? start, int? amount)
+        public virtual async Task<List<TEntity>> FindPagedAsync(int? start, int? amount)
         {
             if (start.HasValue && start.Value > 0 && amount.HasValue && amount.Value > 0)
             {
@@ -55,17 +56,17 @@ namespace WebP.Repository
                 return await FindAllAsync();
             }
         }
-        public async Task<TEntity> FindByIdAsync(int id)
+        public virtual async Task<TEntity> FindByIdAsync(int id)
         {
             return await Context.Set<TEntity>().Where(item => item.Id == id).FirstOrDefaultAsync()
                 ?? throw new Exception($"Entity with id: {id} not found.");
         }
-        public async Task<List<TEntity>> FindAllAsync()
+        public virtual async Task<List<TEntity>> FindAllAsync()
         {
             return await Context.Set<TEntity>().ToListAsync();
         }
 
-        public async Task<List<TEntity>> SaveOrUpdateBatchAsync(List<TEntity> entities)
+        public virtual async Task<List<TEntity>> SaveOrUpdateBatchAsync(List<TEntity> entities)
         {
             if (entities == null || entities.Count == 0)
             {

@@ -6,7 +6,7 @@ namespace WebP.Repository
 {
     public class RoleRepository : RepositoryBase<LibraryContext, Role>
     {
-        public RoleRepository(LibraryContext context) : base(context)
+        public RoleRepository(IDbContextFactory<LibraryContext> context) : base(context)
         {
         }
         public async Task<Role> FindByNameAsync(string name)

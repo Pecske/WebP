@@ -7,7 +7,7 @@ namespace WebP.Repository
 {
     public class UserRepository : RepositoryBase<LibraryContext, User>
     {
-        public UserRepository(LibraryContext context) : base(context)
+        public UserRepository(IDbContextFactory<LibraryContext> context) : base(context)
         {
         }
 
