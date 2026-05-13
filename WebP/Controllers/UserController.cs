@@ -23,15 +23,15 @@ namespace WebP.Controllers
             _roleService = roleService;
         }
 
-        [HttpPost("/users/register")]
+        [HttpPost("/user/register")]
         public async Task<ActionResult<TransferObject<UserDto>>> Register(UserDto user)
         {
             return await ControllerHelper.Wrap<UserDto>(() => SaveOrUpdate(user));
         }
-        [HttpPost("/users/login")]
+        [HttpPost("/user/login")]
         public async Task<ActionResult<TransferObject<LoginDto>>> Login(LoginDto user)
         {
-            return await ControllerHelper.Wrap<LoginDto>(() => Validate(user));
+            return await ControllerHelper.Wrap<LoginDto>(() => _userService.Validate(user));
         }
 
         [Authorize(Roles = "Admin")]
@@ -76,12 +76,6 @@ namespace WebP.Controllers
             var defaultRole = await _roleService.GetRoleByNameAsync(DEFAULT_ROLE);
             var assignedRole = await _userRoleService.AssignRoleToUserAsync(saved, defaultRole);
             return saved;
-        }
-
-        private async Task<LoginDto> Validate(LoginDto dto)
-        {
-            dto.Token = await _userService.Validate(dto);
-            return dto;
         }
     }
 }

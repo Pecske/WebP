@@ -10,7 +10,7 @@
 
         public string? Description { get; set; }
 
-        public DateTime? DateOfPublication { get; set; }
+        public string? DateOfPublication { get; set; }
 
         public bool? IsBorrowed { get; set; }
 

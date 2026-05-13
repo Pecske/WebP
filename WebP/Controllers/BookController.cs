@@ -68,7 +68,7 @@ namespace WebP.Controllers
             var result = await _bookService.FindPagedAsync(start, count);
             foreach (var item in result)
             {
-                var isBorrowed = await _bookBorrowService.IsBookBorrowed(item);
+                var isBorrowed = await _bookBorrowService.IsBookBorrowed(item.Id);
                 item.IsBorrowed = isBorrowed;
             }
             return result;

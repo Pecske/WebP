@@ -3,6 +3,7 @@ using Microsoft.OpenApi;
 using Microsoft.OpenApi.Models;
 using WebP.Domains;
 using WebP.Dto;
+using static WebP.Service.BookBorrowService;
 
 namespace WebP.Utils
 {
@@ -17,7 +18,7 @@ namespace WebP.Utils
                 Title = book.Title,
                 Author = book.Author,
                 Description = book.Description,
-                DateOfPublication = book.DateOfPublication
+                DateOfPublication = book.DateOfPublication?.ToString("yyyy-MM-dd H:mm")
             };
         }
 
@@ -29,7 +30,7 @@ namespace WebP.Utils
                 Title = bookDto.Title,
                 Author = bookDto.Author,
                 Description = bookDto.Description,
-                DateOfPublication = bookDto.DateOfPublication
+                DateOfPublication = DateTime.TryParse(bookDto.DateOfPublication, out var date) ? date : null
             };
         }
 
@@ -77,37 +78,18 @@ namespace WebP.Utils
             };
         }
 
-        public static BookBorrowDto ToBookBorrowDto(this List<BookBorrow> borrowedBooks)
+        public static BookBorrowDto ToBookBorrowDto(this BookBorrow borrowedBook)
         {
-            var user = borrowedBooks.FirstOrDefault()?.User;
-            var dto = new BookBorrowDto() { User = user?.ToUserDto() };
-            foreach (var item in borrowedBooks)
+            return new BookBorrowDto()
             {
-                dto.BorrowedBooks.Add(new BorrowInfoDto
+                UserId = borrowedBook?.User?.Id,
+                BorrowedBook = new BorrowInfoDto()
                 {
-                    Book = item.Book.ToBookDto(),
-                    BorrowDate = item.BorrowDate,
-                    ReturnDate = item.ReturnDate
-                });
-            }
-            return dto;
-        }
-
-        public static List<BookBorrow> ToBookBorrow(this BookBorrowDto bookBorrowDto)
-        {
-            var user = bookBorrowDto.User.ToUser();
-            List<BookBorrow> results = new();
-            foreach (var borrowInfo in bookBorrowDto.BorrowedBooks)
-            {
-                results.Add(new BookBorrow
-                {
-                    User = user,
-                    Book = borrowInfo.Book.ToBook(),
-                    BorrowDate = borrowInfo.BorrowDate,
-                    ReturnDate = borrowInfo.ReturnDate
-                });
-            }
-            return results;
+                    Book = borrowedBook.Book.ToBookDto(),
+                    BorrowDate = borrowedBook.BorrowDate,
+                    ReturnDate = borrowedBook.ReturnDate
+                }
+            };
         }
 
         public static IServiceCollection AddSwaggerOption(this IServiceCollection services)

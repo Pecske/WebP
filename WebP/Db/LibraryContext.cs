@@ -18,6 +18,7 @@ namespace WebP.Db
         {
             modelBuilder.Entity<Book>().ToTable("Book");
             modelBuilder.Entity<User>().ToTable("User");
+            modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
             modelBuilder.Entity<Role>().ToTable("Role");
             modelBuilder.Entity<EndpointRole>().ToTable("EndpointRole");
             modelBuilder.Entity<UserRole>().ToTable("UserRole");

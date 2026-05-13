@@ -24,7 +24,7 @@ namespace WebP.Service
             InitCache().Wait();
         }
 
-        public async Task<string> Validate(LoginDto dto)
+        public async Task<LoginDto> Validate(LoginDto dto)
         {
             if (string.IsNullOrEmpty(dto.Email) || string.IsNullOrEmpty(dto.Password))
             {
@@ -37,7 +37,10 @@ namespace WebP.Service
                 if (verificationResult == PasswordVerificationResult.Success)
                 {
                     var userRole = await _userRoleRepository.FindByUserIdAsync(found.Id);
-                    return _tokenService.Create(found, userRole.Role);
+                    dto.Email = found.Email;
+                    dto.Id = found.Id;
+                    dto.Token = _tokenService.Create(found, userRole.Role);
+                    return dto;
                 }
                 else
                 {

@@ -1,4 +1,6 @@
-﻿using WebP.Dto;
+﻿using System.Threading.Tasks;
+using WebP.Domains;
+using WebP.Dto;
 using WebP.Repository;
 using WebP.Utils;
 
@@ -6,71 +8,78 @@ namespace WebP.Service
 {
     public class BookBorrowService
     {
+        private const int DefaultBorrowDays = 14;
+        private const int MaxBooksPerUser = 5;
+
+
+
         private readonly BookBorrowRepository _bookBorrowRepository;
 
         public BookBorrowService(BookBorrowRepository bookBorrowRepository)
         {
             _bookBorrowRepository = bookBorrowRepository;
         }
-        public async Task<BookBorrowDto> SaveOrUpdateAsync(BookBorrowDto bookBorrowDto)
+        public async Task<BookBorrowDto> SaveOrUpdateAsync(BookBorrowInfo info, bool update)
         {
-            var bookBorrows = bookBorrowDto.ToBookBorrow();
-            var saved = await _bookBorrowRepository.SaveOrUpdateBatchAsync(bookBorrows);
+            var bookBorrows = new BookBorrow
+            {
+                User = new User() { Id = info.UserId },
+                Book = new Book() { Id = info.BookId },
+                ReturnDate = DateTime.TryParse(info.ReturnDate, out var parsedDate) ? parsedDate : DateTime.Now.AddDays(DefaultBorrowDays)
+            };
+            if (!update)
+            {
+                bookBorrows.BorrowDate = DateTime.Now;
+            }
+            var saved = await _bookBorrowRepository.SaveOrUpdateAsync(bookBorrows);
             return saved.ToBookBorrowDto();
         }
 
-        public async Task<BookBorrowDto> GetByUserIdAsync(int userId)
+        public async Task<List<BookBorrowDto>> GetByUserIdAsync(int userId)
         {
             var borrowedBooks = await _bookBorrowRepository.GetByUserIdAsync(userId);
-            return borrowedBooks.ToBookBorrowDto();
+            return borrowedBooks.Select(item => item.ToBookBorrowDto()).ToList();
         }
 
         public async Task<BookBorrowDto> GetByBookIdAsync(int bookId)
         {
-            var borrowedBooks = await _bookBorrowRepository.GetByBookIdAsync(bookId);
+            var borrowedBooks = (await _bookBorrowRepository.GetByBookIdAsync(bookId));
             return borrowedBooks.ToBookBorrowDto();
         }
-
-        public async Task<bool> IsBookBorrowed(BookDto dto)
+        public async Task<bool> IsBookBorrowed(int bookId)
         {
-            if ((await GetByBookIdAsync(dto.Id))?.Id > 0)
+            try
+            {
+                var result = (await GetByBookIdAsync(bookId)).BorrowedBook?.Book;
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+        public async Task<bool> IsUserLimitReached(int userId)
+        {
+            var borrowedBooks = await GetByUserIdAsync(userId);
+            if (borrowedBooks.Count >= MaxBooksPerUser)
             {
                 return true;
             }
             return false;
         }
 
-        public async Task<BorrowedBooksInfo> HasBorrowedBooks(BookBorrowDto dto)
+        public async Task<BookBorrowDto> DeleteAsync(int userId, int bookId)
         {
-            List<BookDto> borrowedBooks = new List<BookDto>();
-            foreach (var item in dto.BorrowedBooks)
-            {
-                if (await IsBookBorrowed(item.Book))
-                {
-                    borrowedBooks.Add(item.Book);
-                }
-            }
-            if (borrowedBooks.Any())
-            {
-                string message = $"The following books are already borrowed: {string.Join(", ", borrowedBooks.Select(item => item.Title))}";
-                return new BorrowedBooksInfo() { HasBorrowedBooks = true, ErrorMessage = message };
-            }
-            return new BorrowedBooksInfo() { HasBorrowedBooks = false, ErrorMessage = string.Empty };
-        }
-
-        public async Task<BookBorrowDto> DeleteAsync(BookBorrowDto bookBorrowDto)
-        {
-            var bookBorrows = bookBorrowDto.ToBookBorrow();
-            var deleted = (await Task.WhenAll(bookBorrows
-                .Select(async item => await _bookBorrowRepository.DeleteByUserAndBookAsync(item.User.Id, item.Book.Id))))
-                .ToList();
+            var deleted = await _bookBorrowRepository.GetByUserAndBookAsync(userId, bookId);
+            await _bookBorrowRepository.DeleteByUserAndBookAsync(userId, bookId);
             return deleted.ToBookBorrowDto();
         }
 
-        public struct BorrowedBooksInfo
+        public struct BookBorrowInfo
         {
-            public bool HasBorrowedBooks { get; set; }
-            public string ErrorMessage { get; set; }
+            public int UserId { get; set; }
+            public int BookId { get; set; }
+            public string ReturnDate { get; set; }
         }
     }
 }
